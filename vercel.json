@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "simulador.digitecbrasil.com.br"
+        }
+      ],
+      "destination": "/simulador/imposto.html"
+    }
+  ]
+}
