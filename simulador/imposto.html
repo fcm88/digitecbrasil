@@ -209,12 +209,12 @@
       <!-- COLUNA ESQUERDA: PAINEL DE CONFIGURAÇÃO (5 colunas no desktop) -->
       <section class="lg:col-span-5 space-y-5 no-print" aria-label="Parâmetros da Simulação">
 
-        <!-- Card 1: Atividade Profissional -->
+        <!-- Card 1: Atividade Profissional ou Rural -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold uppercase tracking-wider text-petrol-800 flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg bg-petrol-50 text-petrol-700 flex items-center justify-center text-xs font-extrabold">1</span>
-              Atividade Profissional
+              Atividade Profissional ou Rural
             </h2>
             <button type="button" onclick="resetDefaults()" class="text-xs font-medium text-slate-500 hover:text-petrol-700 underline">
               Restaurar padrão
@@ -230,26 +230,50 @@
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-5">
           <h2 class="text-sm font-bold uppercase tracking-wider text-petrol-800 flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-petrol-50 text-petrol-700 flex items-center justify-center text-xs font-extrabold">2</span>
-            Faturamento e Rendas no CPF
+            Faturamento, Despesas e Rendas no CPF
           </h2>
 
           <!-- Faturamento Bruto Mensal -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <label for="input-revenue" class="text-sm font-semibold text-slate-700">
+              <label for="input-revenue" id="label-revenue" class="text-sm font-semibold text-slate-700">
                 Faturamento Bruto Mensal (Atividade)
               </label>
               <div class="relative w-36">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">R$</span>
-                <input type="number" id="input-revenue" min="1500" max="60000" step="100" value="7000"
+                <input type="number" id="input-revenue" min="1500" max="250000" step="100" value="7000"
                   class="w-full pl-8 pr-2.5 py-1.5 text-right text-sm font-bold text-petrol-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-500 focus:bg-white" />
               </div>
             </div>
-            <input type="range" id="slider-revenue" min="1500" max="40000" step="250" value="7000" class="w-full" />
+            <input type="range" id="slider-revenue" min="1500" max="50000" step="250" value="7000" class="w-full" />
             <div class="flex justify-between text-[11px] font-medium text-slate-400">
               <span>R$ 1.500/mês</span>
               <span id="annual-revenue-hint" class="text-petrol-700 font-semibold">R$ 84.000,00 / ano</span>
-              <span>R$ 40.000/mês</span>
+              <span>R$ 50.000/mês</span>
+            </div>
+          </div>
+
+          <!-- Despesas Dedutíveis Livro-Caixa PF -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="input-livro-caixa" id="label-livro-caixa" class="text-sm font-semibold text-slate-700">
+                Livro-Caixa Dedutível na PF <span class="text-xs font-normal text-slate-500">(Mensal)</span>
+              </label>
+              <div class="relative w-36">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">R$</span>
+                <input type="number" id="input-livro-caixa" min="0" max="200000" step="100" value="0"
+                  class="w-full pl-8 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-500 focus:bg-white" />
+              </div>
+            </div>
+            <p id="hint-livro-caixa" class="text-xs text-slate-500">
+              Aluguel de consultório/sala, água, luz, internet comercial e anuidade do conselho no CPF.
+            </p>
+            <!-- Botão de exemplo rápido para Atividade Rural -->
+            <div id="rural-preset-box" class="hidden pt-1">
+              <button type="button" onclick="applyRuralPreset()"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emeraldbrand-50 text-emeraldbrand-800 hover:bg-emeraldbrand-100 border border-emeraldbrand-200 transition-colors">
+                Exemplo: Lavoura 18 ha Soja (Receita R$ 170.820/ano | Custeio R$ 141.912/ano)
+              </button>
             </div>
           </div>
 
@@ -267,7 +291,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="text-xs text-slate-500 leading-relaxed">
-                Arrendamento rural, aluguéis ou CLT empilham na tabela progressiva do IRPF.
+                Arrendamento rural, aluguéis, clínica ou CLT empilham na tabela progressiva do IRPF.
               </p>
               <button type="button" id="btn-preset-other" onclick="toggleOtherIncomePreset()"
                 class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-petrol-50 text-petrol-700 hover:bg-petrol-100 border border-petrol-200 transition-colors">
@@ -275,58 +299,41 @@
               </button>
             </div>
           </div>
-
-          <!-- Despesas Dedutíveis Livro-Caixa PF -->
-          <div class="pt-3 border-t border-slate-100 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label for="input-livro-caixa" class="text-sm font-semibold text-slate-700">
-                Livro-Caixa Dedutível na PF <span class="text-xs font-normal text-slate-500">(Mensal)</span>
-              </label>
-              <div class="relative w-36">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">R$</span>
-                <input type="number" id="input-livro-caixa" min="0" max="20000" step="100" value="0"
-                  class="w-full pl-8 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-500 focus:bg-white" />
-              </div>
-            </div>
-            <p class="text-xs text-slate-500">
-              Aluguel de consultório/sala, água, luz, internet comercial e anuidade do conselho no CPF.
-            </p>
-          </div>
         </div>
 
         <!-- Card 3: Parâmetros Previdenciários (PF) e da Empresa (PJ) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-5">
           <h2 class="text-sm font-bold uppercase tracking-wider text-petrol-800 flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-petrol-50 text-petrol-700 flex items-center justify-center text-xs font-extrabold">3</span>
-            Parâmetros INSS (PF) e Simples Nacional (PJ)
+            Parâmetros INSS/Funrural (PF) e Simples Nacional (PJ)
           </h2>
 
-          <!-- Modalidade INSS na PF -->
+          <!-- Modalidade INSS / Funrural na PF -->
           <div class="space-y-2">
-            <label class="block text-sm font-semibold text-slate-700">Modalidade de INSS na Pessoa Física (CPF)</label>
+            <label id="label-inss-mode" class="block text-sm font-semibold text-slate-700">Modalidade de INSS na Pessoa Física (CPF)</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button type="button" id="btn-inss-20" onclick="setInssMode('full20')"
                 class="text-left p-3 rounded-xl border transition-all">
-                <div class="text-xs font-bold">20% Integral (Padrão)</div>
-                <div class="text-[11px] opacity-80 mt-0.5">Até o teto R$ 8.475,55/mês</div>
+                <div class="text-xs font-bold" id="inss-20-title">20% Integral (Padrão)</div>
+                <div class="text-[11px] opacity-80 mt-0.5" id="inss-20-desc">Até o teto R$ 8.475,55/mês</div>
               </button>
               <button type="button" id="btn-inss-11" onclick="setInssMode('simple11')"
                 class="text-left p-3 rounded-xl border transition-all">
-                <div class="text-xs font-bold">11% Plano Simplificado</div>
-                <div class="text-[11px] opacity-80 mt-0.5">Sobre 1 SM (só atendimento PF)</div>
+                <div class="text-xs font-bold" id="inss-11-title">11% Plano Simplificado</div>
+                <div class="text-[11px] opacity-80 mt-0.5" id="inss-11-desc">Sobre 1 SM (só atendimento PF)</div>
               </button>
             </div>
           </div>
 
           <!-- Estratégia de Pró-labore PJ -->
           <div class="pt-3 border-t border-slate-100 space-y-2">
-            <label class="block text-sm font-semibold text-slate-700">Estratégia de Pró-labore na PJ (Simples Nacional)</label>
+            <label class="block text-sm font-semibold text-slate-700">Enquadramento na PJ (Simples Nacional)</label>
             <div id="prolabore-strategy-container" class="grid grid-cols-1 gap-2">
               <button type="button" id="btn-prolabore-opt" onclick="setProLaboreMode('optimized')"
                 class="text-left p-3 rounded-xl border transition-all">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold" id="prolabore-opt-title">Otimizado (Fator R 28% → Anexo III 6%)</span>
-                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emeraldbrand-100 text-emeraldbrand-700">Recomendado</span>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emeraldbrand-100 text-emeraldbrand-700" id="prolabore-opt-badge">Recomendado</span>
                 </div>
                 <div class="text-[11px] opacity-80 mt-0.5" id="prolabore-opt-desc">Pró-labore de 28% do faturamento (mín. 1 SM) para fugir do Anexo V.</div>
               </button>
@@ -362,7 +369,7 @@
                 <input type="number" id="input-pj-fees" min="0" max="10000" step="50" value="600"
                   class="w-full pl-8 pr-2.5 py-2 text-right text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-500 focus:bg-white" />
               </div>
-              <span class="block text-[11px] text-slate-400">Alvará, CRP/OAB PJ, e-CNPJ</span>
+              <span class="block text-[11px] text-slate-400">Alvará, Conselho/Junta, e-CNPJ</span>
             </div>
           </div>
         </div>
@@ -526,13 +533,32 @@
       </section>
     </div>
 
-    <!-- Rodapé Legal -->
-    <footer class="mt-10 pt-5 border-t border-slate-200 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div>
-        <strong>Digitec Inteligência Tributária</strong> (simulador.digitecbrasil.com.br) • Simulação estimativa baseada na LC 123/2006, Lei 15.270/2025 e LC 214/2025.
+    <!-- Rodapé Legal com Aviso em Vermelho -->
+    <footer class="mt-10 pt-6 border-t border-slate-200 space-y-4 avoid-break">
+      <!-- Aviso em Vermelho Obrigatório -->
+      <div class="rounded-xl border-2 border-red-400 bg-red-50 p-4 text-red-800 shadow-xs" role="alert">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div class="text-xs sm:text-sm leading-relaxed">
+            <p class="font-extrabold uppercase tracking-wide text-red-700">
+              Aviso Importante — Simulação Genérica (Isenção de Responsabilidade)
+            </p>
+            <p class="mt-1 font-medium text-red-800">
+              Trata-se exclusivamente de uma <strong>simulação baseada em cálculos genéricos e premissas gerais</strong> (LC 123/2006, Lei 8.023/1990, Lei 15.270/2025 e LC 214/2025). <strong>A Digitec não se responsabiliza pela exatidão dos valores</strong> nem por decisões financeiras, fiscais ou societárias tomadas com base nesta ferramenta. Consulte obrigatoriamente um contador habilitado antes de optar por qualquer enquadramento tributário.
+            </p>
+          </div>
+        </div>
       </div>
-      <div>
-        Consulte seu contador para validação cadastral, ISS municipal e escrituração contábil.
+
+      <div class="text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <strong>Digitec Tecnologia e Serviços Digitais Ltda.</strong> (simulador.digitecbrasil.com.br)
+        </div>
+        <div>
+          Alíquotas municipais de ISS, taxas locais e regras específicas de cada atividade devem ser validadas junto à contabilidade.
+        </div>
       </div>
     </footer>
   </main>
@@ -550,17 +576,21 @@
       INSS_SIMPLE_ANNUAL_11: 2139.72, // 12 x R$ 178,31
       SIMPLIFIED_DISCOUNT_ANNUAL: 17640.00, // Desconto simplificado anual DIRPF
       NANO_LIMIT_ANNUAL_2027: 40500.00,    // Limite de dispensa CBS/IBS PF (LC 214/2025)
+      RURAL_CBS_EXEMPT_LIMIT_2027: 3600000.00, // Limite de não contribuinte Produtor Rural PF (LC 214/2025)
+      RURAL_PROFIT_CAP_RATE: 0.20,          // Teto legal de 20% da receita bruta na Atividade Rural PF (Lei 8.023/1990)
+      FUNRURAL_PF_STANDARD: 0.0163,         // 1,63% (1,32% INSS + 0,11% RAT + 0,20% Senar a partir abr/2026)
+      FUNRURAL_PF_PAYROLL_NO_EMP: 0.0020,   // 0,20% (apenas Senar na opção pela folha sem empregados)
       DIVIDEND_MONTHLY_EXEMPT_LIMIT: 50000.00 // Limite mensal isento (Lei 15.270/2025)
     };
 
-    // Catálogo de Atividades Profissionais
+    // Catálogo de Atividades Profissionais e Rural
     const ACTIVITIES = [
       {
         id: 'psicologia',
         name: 'Psicologia / Psicanálise',
         cnae: 'CNAE 8650-0/03',
         badge: 'Fator R 28% | Saúde: -60% CBS/IBS em 2027',
-        regimeType: 'fator_r', // Anexo V padrão, migra para Anexo III com Fator R >= 28%
+        regimeType: 'fator_r',
         cbsIbsRate2027: 0.042, // 4,20% (redução de 60% sobre 10,5%)
         cbsIbsLabel: '4,20% (Saúde -60%)',
         councilLabel: 'CRP',
@@ -582,11 +612,22 @@
         name: 'Advocacia (Sociedade Unipessoal SUA)',
         cnae: 'CNAE 6911-7/01',
         badge: 'Anexo IV direto 4,5% + CPP | OAB: -30% CBS/IBS',
-        regimeType: 'anexo_iv', // Anexo IV direto sem Fator R, porém paga 20% CPP sobre pró-labore
+        regimeType: 'anexo_iv',
         cbsIbsRate2027: 0.0735, // 7,35% (redução de 30% sobre 10,5%)
         cbsIbsLabel: '7,35% (OAB -30%)',
         councilLabel: 'OAB',
         note: 'Tributada diretamente no Anexo IV (4,5% inicial) sem precisar de Fator R, permitindo pró-labore de 1 SM — porém recolhe 20% de INSS patronal (CPP) fora do DAS.'
+      },
+      {
+        id: 'atividade_rural',
+        name: 'Atividade Rural (Soja, Grãos, Pecuária)',
+        cnae: 'Produtor Rural',
+        badge: 'PF: Livro-Caixa ou Teto 20% | PJ: Anexo I (4%)',
+        regimeType: 'rural',
+        cbsIbsRate2027: 0.042, // -60% agro/alimentos (só acima de R$ 3,6M/ano na PF)
+        cbsIbsLabel: 'Isento PF ≤ R$ 3,6M/ano',
+        councilLabel: 'Inscrição Estadual / NIRF',
+        note: 'Na PF, o IRPF incide apenas sobre o lucro real do Livro-Caixa Rural limitado ao teto legal de 20% da receita bruta (Lei 8.023/1990), mais Funrural (1,63% ou 0,20% Senar). Na PJ Simples Nacional, tributa sobre o faturamento bruto pelo Anexo I (a partir de 4%).'
       },
       {
         id: 'tech_eng_arq',
@@ -594,7 +635,7 @@
         cnae: 'TI & Engenharias',
         badge: 'Fator R 28% | -30% CBS/IBS regulamentadas',
         regimeType: 'fator_r',
-        cbsIbsRate2027: 0.0735, // 7,35% (redução de 30% profissões intelectuais)
+        cbsIbsRate2027: 0.0735,
         cbsIbsLabel: '7,35% (-30% Regulamentadas)',
         councilLabel: 'CREA / CAU',
         note: 'Desenvolvimento de software, engenharia e arquitetura aplicam Fator R (28%) para migrar do Anexo V (15,5%) para o Anexo III (6%). Profissões regulamentadas têm -30% na CBS/IBS.'
@@ -605,7 +646,7 @@
         cnae: 'Serviços Intelectuais',
         badge: 'Fator R 28% (Anexo V → III) | Padrão 10,5% CBS/IBS',
         regimeType: 'fator_r',
-        cbsIbsRate2027: 0.105, // 10,50% alíquota padrão cheia
+        cbsIbsRate2027: 0.105,
         cbsIbsLabel: '10,50% (Alíquota Padrão)',
         councilLabel: 'Conselho / Junta',
         note: 'Consultorias e serviços gerais sem redução setorial sofrem alíquota cheia de CBS/IBS (~10,5%) na PF em 2027, tornando o Simples Nacional ainda mais atrativo.'
@@ -620,7 +661,7 @@
       monthlyRevenue: 7000,
       annualOtherIncome: 0,
       monthlyLivroCaixa: 0,
-      inssMode: 'full20', // 'full20' ou 'simple11'
+      inssMode: 'full20', // 'full20' (ou Funrural 1,63% no rural) ou 'simple11' (ou Senar 0,20% no rural)
       proLaboreMode: 'optimized', // 'optimized' ou 'minimum'
       monthlyAccountant: 350,
       annualPjFees: 600
@@ -646,25 +687,18 @@
     }
 
     // =========================================================================
-    // MOTOR DE CÁLCULO TRIBUTÁRIO EXATO
+    // MOTOR DE CÁLCULO TRIBUTÁRIO
     // =========================================================================
 
-    /**
-     * Calcula o IRPF Anual (Tabela Progressiva 2026 + Redutor Lei 15.270/2025)
-     * @param {number} taxableGrossIncome - Renda Tributável Bruta no CPF (após Livro-Caixa)
-     * @param {number} annualInssPaid - INSS efetivamente pago pelo titular no CPF
-     */
     function calculateAnnualIRPF(taxableGrossIncome, annualInssPaid) {
       if (taxableGrossIncome <= 0) {
         return { baseCalculo: 0, impostoBruto: 0, redutorLei15270: 0, impostoFinal: 0, usedSimplified: false };
       }
 
-      // Dedução maior entre INSS pago e Desconto Simplificado Anual (R$ 17.640,00)
       const deduction = Math.max(annualInssPaid, CONSTANTS.SIMPLIFIED_DISCOUNT_ANNUAL);
       const usedSimplified = CONSTANTS.SIMPLIFIED_DISCOUNT_ANNUAL > annualInssPaid;
       const baseCalculo = Math.max(0, taxableGrossIncome - deduction);
 
-      // Tabela Progressiva Anual 2026
       let impostoBruto = 0;
       if (baseCalculo <= 28467.20) {
         impostoBruto = 0;
@@ -679,13 +713,10 @@
       }
       impostoBruto = Math.max(0, impostoBruto);
 
-      // Redutor Anual Lei 15.270/2025
       let redutorLei15270 = 0;
       if (taxableGrossIncome <= 60000.00) {
-        // Isenção total até R$ 60.000/ano (R$ 5.000/mês)
         redutorLei15270 = impostoBruto;
       } else if (taxableGrossIncome <= 88200.00) {
-        // Faixa de transição gradual
         redutorLei15270 = Math.max(0, 8429.73 - 0.095575 * taxableGrossIncome);
       } else {
         redutorLei15270 = 0;
@@ -702,13 +733,17 @@
       };
     }
 
-    /**
-     * Calcula a alíquota efetiva do DAS no Simples Nacional por RBT12
-     * @param {string} annex - 'III', 'IV' ou 'V'
-     * @param {number} rbt12 - Receita Bruta Anual
-     */
     function calculateSimplesRate(annex, rbt12) {
       if (rbt12 <= 0) return 0;
+
+      if (annex === 'I') {
+        if (rbt12 <= 180000) return 0.04;
+        if (rbt12 <= 360000) return (rbt12 * 0.073 - 5940) / rbt12;
+        if (rbt12 <= 720000) return (rbt12 * 0.095 - 13860) / rbt12;
+        if (rbt12 <= 1800000) return (rbt12 * 0.107 - 22500) / rbt12;
+        if (rbt12 <= 3600000) return (rbt12 * 0.143 - 87300) / rbt12;
+        return (rbt12 * 0.19 - 378000) / rbt12;
+      }
 
       if (annex === 'III') {
         if (rbt12 <= 180000) return 0.06;
@@ -734,40 +769,57 @@
       return 0.06;
     }
 
-    /**
-     * Executa toda a simulação comparativa (Anual e Mensal)
-     */
     function runSimulation() {
       const activity = ACTIVITIES.find(a => a.id === state.activityId) || ACTIVITIES[0];
+      const isRural = activity.regimeType === 'rural';
       const annualActivityRev = state.monthlyRevenue * 12;
       const annualTotalGross = annualActivityRev + state.annualOtherIncome;
       const annualLivroCaixa = state.monthlyLivroCaixa * 12;
+      const minAnnualProLabore = CONSTANTS.SM_2026 * 12; // R$ 19.452,00
 
       // -----------------------------------------------------------------------
       // 1. CENÁRIO PESSOA FÍSICA (CPF)
       // -----------------------------------------------------------------------
       let inssPfAnnual = 0;
-      if (state.inssMode === 'full20') {
-        inssPfAnnual = Math.min(annualActivityRev * 0.20, CONSTANTS.INSS_MAX_ANNUAL_20);
+      let taxableActivityPf = 0;
+      let ruralCapApplied = false;
+      let ruralRealProfit = 0;
+      let ruralCap20 = 0;
+
+      if (isRural) {
+        // Funrural PF: 1,63% padrão sobre comercialização bruta ou 0,20% Senar (opção folha s/ empregados)
+        inssPfAnnual = state.inssMode === 'full20'
+          ? (annualActivityRev * CONSTANTS.FUNRURAL_PF_STANDARD)
+          : (annualActivityRev * CONSTANTS.FUNRURAL_PF_PAYROLL_NO_EMP);
+
+        // Resultado da Atividade Rural: Lucro real limitado ao teto legal de 20% da receita bruta
+        ruralRealProfit = Math.max(0, annualActivityRev - annualLivroCaixa);
+        ruralCap20 = annualActivityRev * CONSTANTS.RURAL_PROFIT_CAP_RATE;
+        ruralCapApplied = ruralRealProfit > ruralCap20;
+        taxableActivityPf = Math.min(ruralRealProfit, ruralCap20);
       } else {
-        inssPfAnnual = CONSTANTS.INSS_SIMPLE_ANNUAL_11;
+        inssPfAnnual = state.inssMode === 'full20'
+          ? Math.min(annualActivityRev * 0.20, CONSTANTS.INSS_MAX_ANNUAL_20)
+          : CONSTANTS.INSS_SIMPLE_ANNUAL_11;
+        taxableActivityPf = Math.max(0, annualActivityRev - annualLivroCaixa);
       }
 
-      // Renda tributável bruta no CPF = (Faturamento da atividade - Livro-Caixa) + Outras rendas
-      const netActivityAfterLivroCaixa = Math.max(0, annualActivityRev - annualLivroCaixa);
-      const taxableGrossPf = netActivityAfterLivroCaixa + state.annualOtherIncome;
-
-      const irpfResultPf = calculateAnnualIRPF(taxableGrossPf, inssPfAnnual);
+      const taxableGrossPf = taxableActivityPf + state.annualOtherIncome;
+      const irpfResultPf = calculateAnnualIRPF(taxableGrossPf, isRural ? 0 : inssPfAnnual);
 
       // Reforma Tributária 2027 na PF (CBS + IBS)
       let cbsIbsPfAnnual = 0;
-      if (state.year === 2027 && annualActivityRev > CONSTANTS.NANO_LIMIT_ANNUAL_2027) {
-        cbsIbsPfAnnual = annualActivityRev * activity.cbsIbsRate2027;
+      if (state.year === 2027) {
+        if (isRural) {
+          if (annualActivityRev > CONSTANTS.RURAL_CBS_EXEMPT_LIMIT_2027) {
+            cbsIbsPfAnnual = annualActivityRev * activity.cbsIbsRate2027;
+          }
+        } else if (annualActivityRev > CONSTANTS.NANO_LIMIT_ANNUAL_2027) {
+          cbsIbsPfAnnual = annualActivityRev * activity.cbsIbsRate2027;
+        }
       }
 
       const totalTaxesPfAnnual = inssPfAnnual + irpfResultPf.impostoFinal + cbsIbsPfAnnual;
-      // Nota: Livro-caixa é despesa operacional efetiva da clínica/escritório, mas para comparar
-      // o desembolso tributário + custos exclusivos de cada regime de forma justa:
       const totalBurdenPfAnnual = totalTaxesPfAnnual;
       const netPocketPfAnnual = annualTotalGross - annualLivroCaixa - totalBurdenPfAnnual;
       const effectiveRatePf = annualTotalGross > 0 ? (totalBurdenPfAnnual / annualTotalGross) * 100 : 0;
@@ -777,24 +829,20 @@
       // -----------------------------------------------------------------------
       let annexUsed = 'III';
       let proLaboreAnnual = 0;
-      const minAnnualProLabore = CONSTANTS.SM_2026 * 12; // R$ 19.452,00
 
-      if (activity.regimeType === 'anexo_iv') {
+      if (isRural) {
+        annexUsed = 'I';
+        proLaboreAnnual = minAnnualProLabore;
+      } else if (activity.regimeType === 'anexo_iv') {
         annexUsed = 'IV';
         proLaboreAnnual = minAnnualProLabore;
       } else {
-        // Atividades sujeitas ao Fator R
         if (state.proLaboreMode === 'optimized') {
           annexUsed = 'III';
           proLaboreAnnual = Math.max(minAnnualProLabore, annualActivityRev * 0.28);
         } else {
-          // Sem Fator R (pró-labore de 1 SM): verifica se por acaso 1 SM já atingiu 28% (para faturamentos baixos <= R$ 5.789/mês!)
           const actualFatorR = annualActivityRev > 0 ? (minAnnualProLabore / annualActivityRev) : 0;
-          if (actualFatorR >= 0.28) {
-            annexUsed = 'III';
-          } else {
-            annexUsed = 'V';
-          }
+          annexUsed = actualFatorR >= 0.28 ? 'III' : 'V';
           proLaboreAnnual = minAnnualProLabore;
         }
       }
@@ -802,19 +850,13 @@
       const effectiveDasRate = calculateSimplesRate(annexUsed, annualActivityRev);
       const dasAnnual = annualActivityRev * effectiveDasRate;
 
-      // INSS na PJ:
-      // Parcela do segurado (11% sobre pró-labore, limitada ao teto do INSS)
       const inssSeguradoPjAnnual = Math.min(proLaboreAnnual * 0.11, CONSTANTS.INSS_CEILING_2026 * 12 * 0.11);
-      // Parcela patronal CPP (20% sobre pró-labore apenas no Anexo IV; nos Anexos III e V já está no DAS)
       const inssPatronalCppAnnual = (annexUsed === 'IV') ? (proLaboreAnnual * 0.20) : 0;
       const inssPjAnnual = inssSeguradoPjAnnual + inssPatronalCppAnnual;
 
-      // Custos operacionais exclusivos da PJ
       const accountantAnnual = state.monthlyAccountant * 12;
       const pjFeesAnnual = state.annualPjFees;
 
-      // Lucro contábil distribuível da PJ (isento de IRPF até R$ 50k/mês)
-      // Considera também se o usuário informou despesas operacionais da clínica/escritório
       const pjProfitBeforeDistAnnual = Math.max(
         0,
         annualActivityRev - dasAnnual - inssPjAnnual - proLaboreAnnual - accountantAnnual - pjFeesAnnual - annualLivroCaixa
@@ -822,11 +864,9 @@
       const monthlyProfitDist = pjProfitBeforeDistAnnual / 12;
       const triggersDividendTaxAlert = monthlyProfitDist > CONSTANTS.DIVIDEND_MONTHLY_EXEMPT_LIMIT;
 
-      // IRPF no Cenário PJ: soma apenas Pró-labore Anual + Outras Rendas Tributáveis PF
       const taxableGrossCpfInPjScenario = proLaboreAnnual + state.annualOtherIncome;
       const irpfResultPj = calculateAnnualIRPF(taxableGrossCpfInPjScenario, inssSeguradoPjAnnual);
 
-      // Em 2027, CBS/IBS na PJ Simples Nacional padrão é R$ 0,00 à parte (incluso no DAS)
       const cbsIbsPjAnnual = 0;
 
       const totalTaxesPjAnnual = dasAnnual + inssPjAnnual + irpfResultPj.impostoFinal + cbsIbsPjAnnual;
@@ -838,12 +878,17 @@
       // -----------------------------------------------------------------------
       // 3. COMPARAÇÃO E VEREDITO
       // -----------------------------------------------------------------------
-      const annualSavingsPj = netPocketPjAnnual - netPocketPfAnnual; // Positivo = PJ vence; Negativo = PF vence
+      const annualSavingsPj = netPocketPjAnnual - netPocketPfAnnual;
       const monthlySavingsPj = annualSavingsPj / 12;
       const taxOnlyDiffAnnual = totalTaxesPfAnnual - totalTaxesPjAnnual;
 
       return {
         activity,
+        isRural,
+        ruralCapApplied,
+        ruralRealProfit,
+        ruralCap20,
+        taxableActivityPf,
         annualActivityRev,
         annualTotalGross,
         annualLivroCaixa,
@@ -925,6 +970,9 @@
     }
 
     function updateControlsUI() {
+      const activity = ACTIVITIES.find(a => a.id === state.activityId) || ACTIVITIES[0];
+      const isRural = activity.regimeType === 'rural';
+
       // Botões de Ano
       const btn2026 = document.getElementById('btn-year-2026');
       const btn2027 = document.getElementById('btn-year-2027');
@@ -947,6 +995,26 @@
         btnMonthly.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-petrol-100 hover:text-white';
       }
 
+      // Labels dinâmicas de Receita e Livro-Caixa (Serviços vs. Atividade Rural)
+      document.getElementById('label-revenue').textContent = isRural
+        ? 'Receita Bruta Rural Média (Mensal)'
+        : 'Faturamento Bruto Mensal (Atividade)';
+
+      document.getElementById('label-livro-caixa').innerHTML = isRural
+        ? 'Custeio / Despesas Rurais <span class="text-xs font-normal text-slate-500">(Mensal)</span>'
+        : 'Livro-Caixa Dedutível na PF <span class="text-xs font-normal text-slate-500">(Mensal)</span>';
+
+      document.getElementById('hint-livro-caixa').textContent = isRural
+        ? 'Insumos, sementes, fertilizantes, diesel, colheita, arrendamento pago e benfeitorias (Livro-Caixa Rural).'
+        : 'Aluguel de consultório/sala, água, luz, internet comercial e anuidade do conselho no CPF.';
+
+      const ruralPresetBox = document.getElementById('rural-preset-box');
+      if (isRural) {
+        ruralPresetBox.classList.remove('hidden');
+      } else {
+        ruralPresetBox.classList.add('hidden');
+      }
+
       // Hint de faturamento anual
       document.getElementById('annual-revenue-hint').textContent = `${formatBRL(state.monthlyRevenue * 12)} / ano`;
 
@@ -960,9 +1028,25 @@
         btnPresetOther.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-petrol-50 text-petrol-700 hover:bg-petrol-100 border border-petrol-200 transition-colors';
       }
 
-      // Botões INSS
+      // Botões INSS / Funrural
       const btnInss20 = document.getElementById('btn-inss-20');
       const btnInss11 = document.getElementById('btn-inss-11');
+      document.getElementById('label-inss-mode').textContent = isRural
+        ? 'Contribuição Previdenciária Rural na PF (Funrural / Senar)'
+        : 'Modalidade de INSS na Pessoa Física (CPF)';
+      document.getElementById('inss-20-title').textContent = isRural
+        ? '1,63% Funrural Padrão'
+        : '20% Integral (Padrão)';
+      document.getElementById('inss-20-desc').textContent = isRural
+        ? 'Retido na venda dos grãos/gado'
+        : 'Até o teto R$ 8.475,55/mês';
+      document.getElementById('inss-11-title').textContent = isRural
+        ? '0,20% Senar (Opção Folha)'
+        : '11% Plano Simplificado';
+      document.getElementById('inss-11-desc').textContent = isRural
+        ? 'Produtor PF sem empregados'
+        : 'Sobre 1 SM (só atendimento PF)';
+
       if (state.inssMode === 'full20') {
         btnInss20.className = 'text-left p-3 rounded-xl border transition-all bg-petrol-50 border-petrol-600 text-petrol-900 ring-1 ring-petrol-600';
         btnInss11.className = 'text-left p-3 rounded-xl border transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
@@ -971,21 +1055,29 @@
         btnInss20.className = 'text-left p-3 rounded-xl border transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
       }
 
-      // Estratégia Pró-labore (adapta se for Advocacia Anexo IV)
-      const activity = ACTIVITIES.find(a => a.id === state.activityId);
+      // Estratégia Pró-labore / Enquadramento PJ
       const btnProOpt = document.getElementById('btn-prolabore-opt');
       const btnProMin = document.getElementById('btn-prolabore-min');
       const optTitle = document.getElementById('prolabore-opt-title');
       const optDesc = document.getElementById('prolabore-opt-desc');
+      const optBadge = document.getElementById('prolabore-opt-badge');
 
-      if (activity.regimeType === 'anexo_iv') {
+      if (isRural) {
+        optTitle.textContent = 'Simples Nacional — Anexo I (Comércio / Agropecuária)';
+        optBadge.textContent = 'Anexo I';
+        optDesc.textContent = 'Alíquota inicial de 4,00% sobre a receita bruta (até R$ 180k/ano) + pró-labore de 1 SM (R$ 1.621,00).';
+        btnProOpt.className = 'text-left p-3 rounded-xl border transition-all bg-petrol-50 border-petrol-600 text-petrol-900 ring-1 ring-petrol-600';
+        btnProMin.classList.add('hidden');
+      } else if (activity.regimeType === 'anexo_iv') {
         optTitle.textContent = 'Anexo IV Direto (Pró-labore 1 SM = R$ 1.621,00)';
+        optBadge.textContent = 'Anexo IV';
         optDesc.textContent = 'Advocacia não precisa de Fator R: paga 4,5% no DAS + 31% INSS (11% + 20% CPP) sobre 1 SM.';
         btnProOpt.className = 'text-left p-3 rounded-xl border transition-all bg-petrol-50 border-petrol-600 text-petrol-900 ring-1 ring-petrol-600';
         btnProMin.classList.add('hidden');
       } else {
         btnProMin.classList.remove('hidden');
         optTitle.textContent = 'Otimizado (Fator R 28% → Anexo III 6%)';
+        optBadge.textContent = 'Recomendado';
         optDesc.textContent = 'Pró-labore de 28% do faturamento (mín. 1 SM) para fugir do Anexo V (15,5%).';
         if (state.proLaboreMode === 'optimized') {
           btnProOpt.className = 'text-left p-3 rounded-xl border transition-all bg-petrol-50 border-petrol-600 text-petrol-900 ring-1 ring-petrol-600';
@@ -1010,10 +1102,9 @@
       // Resumo para impressão
       document.getElementById('print-params-summary').innerHTML = `
         <strong>Parâmetros da Simulação (${state.year}):</strong> Atividade: <strong>${sim.activity.name}</strong> (${sim.activity.cnae}) |
-        Faturamento Atividade: <strong>${formatBRL(state.monthlyRevenue)}/mês</strong> (${formatBRL(sim.annualActivityRev)}/ano) |
+        Receita Atividade: <strong>${formatBRL(state.monthlyRevenue)}/mês</strong> (${formatBRL(sim.annualActivityRev)}/ano) |
+        ${sim.isRural ? 'Custeio/Despesas Rurais' : 'Livro-Caixa PF'}: <strong>${formatBRL(state.monthlyLivroCaixa)}/mês</strong> |
         Outras Rendas CPF: <strong>${formatBRL(state.annualOtherIncome)}/ano</strong> |
-        Livro-Caixa PF: <strong>${formatBRL(state.monthlyLivroCaixa)}/mês</strong> |
-        INSS PF: <strong>${state.inssMode === 'full20' ? '20% Integral' : '11% Simplificado'}</strong> |
         Contador PJ: <strong>${formatBRL(state.monthlyAccountant)}/mês</strong>.
       `;
 
@@ -1060,8 +1151,10 @@
                 Atuar como Pessoa Física (CPF) economiza <span class="text-petrol-700">${formatBRL(savingsVal)}${periodText}</span>
               </h2>
               <p class="text-xs sm:text-sm text-slate-600">
-                Nesta faixa de faturamento e estrutura de despesas, os custos fixos de contabilidade e taxas da PJ superam a redução de impostos (diferença líquida de <strong>${formatPct(savingsPct)}</strong>).
-                ${isCloseToBreakeven ? '<span class="block mt-1 text-amber-700 font-semibold">⚠ Atenção: você está próximo ao ponto de virada — pequeno aumento de receita já favorece o CNPJ.</span>' : ''}
+                ${sim.isRural
+                  ? `Na Atividade Rural PF, o IRPF incide apenas sobre o lucro real ou teto legal de 20% da receita bruta, enquanto a PJ tributa sobre o faturamento bruto integral (diferença de <strong>${formatPct(savingsPct)}</strong>).`
+                  : `Nesta faixa de faturamento e estrutura de despesas, os custos fixos de contabilidade e taxas da PJ superam a redução de impostos (diferença líquida de <strong>${formatPct(savingsPct)}</strong>).`}
+                ${isCloseToBreakeven ? '<span class="block mt-1 text-amber-700 font-semibold">⚠ Atenção: você está próximo ao ponto de virada entre os regimes.</span>' : ''}
               </p>
             </div>
             <div class="bg-white/90 border border-petrol-200 rounded-xl px-4 py-3 text-right shrink-0">
@@ -1099,7 +1192,7 @@
       document.getElementById('pj-total-cost').textContent = formatBRL(sim.pj.totalBurdenAnnual / divisor);
       document.getElementById('pj-effective-rate').textContent = formatPct(sim.pj.effectiveRate);
 
-      // 3. Gráfico de Barras Empilhadas (proporção sobre Receita Bruta Total)
+      // 3. Gráfico de Barras Empilhadas
       const gross = Math.max(1, sim.annualTotalGross);
       const pfNetPct = Math.max(0, Math.min(100, (sim.pf.netPocketAnnual / gross) * 100));
       const pfTaxPct = Math.max(0, Math.min(100 - pfNetPct, (sim.pf.totalTaxesAnnual / gross) * 100));
@@ -1128,7 +1221,7 @@
 
       const rows = [
         {
-          label: 'Faturamento Bruto da Atividade',
+          label: sim.isRural ? 'Receita Bruta da Produção Rural' : 'Faturamento Bruto da Atividade',
           sub: `${sim.activity.name}`,
           pf: formatBRL(sim.annualActivityRev / divisor),
           pj: formatBRL(sim.annualActivityRev / divisor),
@@ -1136,37 +1229,43 @@
         },
         {
           label: 'Outras Rendas Tributáveis no CPF',
-          sub: 'Arrendamento, aluguéis ou outras fontes',
+          sub: 'Arrendamento, aluguéis, clínica ou outras fontes',
           pf: formatBRL(state.annualOtherIncome / divisor),
           pj: formatBRL(state.annualOtherIncome / divisor),
           rowClass: 'bg-white'
         },
         {
-          label: '(-) Despesas Livro-Caixa / Operacionais',
-          sub: 'Abate base do IRPF na PF; reduz lucro contábil na PJ',
+          label: sim.isRural ? '(-) Custeio / Despesas Rurais (Livro-Caixa)' : '(-) Despesas Livro-Caixa / Operacionais',
+          sub: sim.isRural
+            ? `Lucro real: ${formatBRL(sim.ruralRealProfit / divisor)} | Base IRPF (c/ trava 20%): ${formatBRL(sim.taxableActivityPf / divisor)}`
+            : 'Abate base do IRPF na PF; reduz lucro contábil na PJ',
           pf: `- ${formatBRL(sim.annualLivroCaixa / divisor)}`,
           pj: `- ${formatBRL(sim.annualLivroCaixa / divisor)}`,
           rowClass: 'bg-slate-50/60 text-slate-600'
         },
         {
-          label: 'INSS / Previdência Social',
-          sub: state.inssMode === 'full20'
-            ? `PF: 20% (teto R$ 8.475,55) | PJ: ${sim.pj.annexUsed === 'IV' ? '31% (11%+20% CPP)' : '11%'} s/ pró-labore de ${formatBRL(sim.pj.proLaboreAnnual / divisor)}`
-            : `PF: 11% s/ 1 SM | PJ: ${sim.pj.annexUsed === 'IV' ? '31% (11%+20% CPP)' : '11%'} s/ pró-labore de ${formatBRL(sim.pj.proLaboreAnnual / divisor)}`,
+          label: sim.isRural ? 'Funrural / Senar (PF) vs. INSS Pró-labore (PJ)' : 'INSS / Previdência Social',
+          sub: sim.isRural
+            ? `PF: ${state.inssMode === 'full20' ? '1,63% Funrural s/ venda' : '0,20% Senar (opção folha)'} | PJ: 11% s/ pró-labore de ${formatBRL(sim.pj.proLaboreAnnual / divisor)}`
+            : (state.inssMode === 'full20'
+                ? `PF: 20% (teto R$ 8.475,55) | PJ: ${sim.pj.annexUsed === 'IV' ? '31% (11%+20% CPP)' : '11%'} s/ pró-labore de ${formatBRL(sim.pj.proLaboreAnnual / divisor)}`
+                : `PF: 11% s/ 1 SM | PJ: ${sim.pj.annexUsed === 'IV' ? '31% (11%+20% CPP)' : '11%'} s/ pró-labore de ${formatBRL(sim.pj.proLaboreAnnual / divisor)}`),
           pf: formatBRL(sim.pf.inssAnnual / divisor),
           pj: formatBRL(sim.pj.inssAnnual / divisor),
           rowClass: 'bg-white'
         },
         {
           label: 'IRPF (Ajuste Anual + Redutor Lei 15.270/2025)',
-          sub: `PF: sobre renda total CPF | PJ: só sobre pró-labore + outras rendas (lucros isentos)`,
+          sub: sim.isRural
+            ? 'PF: sobre lucro rural (limitado a 20% da receita) + outras rendas | PJ: sobre pró-labore + outras rendas'
+            : 'PF: sobre renda total CPF | PJ: só sobre pró-labore + outras rendas (lucros isentos)',
           pf: formatBRL(sim.pf.irpfAnnual / divisor),
           pj: formatBRL(sim.pj.irpfAnnual / divisor),
           rowClass: 'bg-white'
         },
         {
           label: `DAS — Simples Nacional (Anexo ${sim.pj.annexUsed})`,
-          sub: `Alíquota efetiva de ${formatPct(sim.pj.effectiveDasRate * 100)} (inclui IRPJ, CSLL, PIS, Cofins, CPP* e ISS)`,
+          sub: `Alíquota efetiva de ${formatPct(sim.pj.effectiveDasRate * 100)} sobre a receita bruta`,
           pf: '—',
           pj: formatBRL(sim.pj.dasAnnual / divisor),
           rowClass: 'bg-white'
@@ -1174,9 +1273,13 @@
         {
           label: `CBS + IBS (Reforma Tributária ${state.year})`,
           sub: state.year === 2027
-            ? (sim.annualActivityRev > CONSTANTS.NANO_LIMIT_ANNUAL_2027
-                ? `PF: ${sim.activity.cbsIbsLabel} (CNPJ Técnico PFAE) | PJ: incluso no DAS`
-                : 'PF: isento (faturamento ≤ R$ 40.500/ano) | PJ: incluso no DAS')
+            ? (sim.isRural
+                ? (sim.annualActivityRev > CONSTANTS.RURAL_CBS_EXEMPT_LIMIT_2027
+                    ? 'PF: 4,20% (acima de R$ 3,6M/ano) | PJ: incluso no DAS'
+                    : 'PF: não contribuinte (receita ≤ R$ 3,6 milhões/ano) | PJ: incluso no DAS')
+                : (sim.annualActivityRev > CONSTANTS.NANO_LIMIT_ANNUAL_2027
+                    ? `PF: ${sim.activity.cbsIbsLabel} (CNPJ Técnico PFAE) | PJ: incluso no DAS`
+                    : 'PF: isento (faturamento ≤ R$ 40.500/ano) | PJ: incluso no DAS'))
             : 'Inicia em 01/01/2027 (LC 214/2025)',
           pf: state.year === 2027 ? formatBRL(sim.pf.cbsIbsAnnual / divisor) : 'R$ 0,00',
           pj: state.year === 2027 ? 'R$ 0,00 (no DAS)' : 'R$ 0,00',
@@ -1197,8 +1300,8 @@
           rowClass: 'bg-white'
         },
         {
-          label: `Taxas Acessórias PJ (Alvará, ${sim.activity.councilLabel} PJ, e-CNPJ)`,
-          sub: 'Rateio anual de taxas municipais e certificado digital',
+          label: `Taxas Acessórias PJ (Alvará, ${sim.activity.councilLabel}, e-CNPJ)`,
+          sub: 'Rateio anual de taxas municipais/estaduais e certificado digital',
           pf: 'R$ 0,00',
           pj: formatBRL(sim.pj.pjFeesAnnual / divisor),
           rowClass: 'bg-white'
@@ -1212,7 +1315,7 @@
         },
         {
           label: 'Valor Líquido Final Disponível no Bolso',
-          sub: 'Receita bruta total (-) despesas livro-caixa (-) impostos e custos PJ',
+          sub: 'Receita bruta total (-) despesas/custeio (-) impostos e custos PJ',
           pf: formatBRL(sim.pf.netPocketAnnual / divisor),
           pj: formatBRL(sim.pj.netPocketAnnual / divisor),
           rowClass: 'bg-emeraldbrand-50 font-extrabold text-petrol-950 text-sm sm:text-base'
@@ -1233,8 +1336,20 @@
       // 5. Diagnóstico do Especialista (Insights Dinâmicos)
       const insights = [];
 
-      // Insight 1: Regra da atividade e Fator R
-      if (sim.activity.regimeType === 'fator_r') {
+      if (sim.isRural) {
+        insights.push(`
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-emeraldbrand-100 text-emeraldbrand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+            <span><strong>Benefício Legal do Produtor Rural PF (Lei 8.023/1990, art. 5º):</strong> Na Pessoa Física, o IRPF incide apenas sobre o resultado líquido do Livro-Caixa Rural (<strong>${formatBRL(sim.ruralRealProfit)}/ano</strong>), limitado ao teto máximo de <strong>20% da receita bruta (${formatBRL(sim.ruralCap20)}/ano)</strong>${sim.ruralCapApplied ? ' — <em>trava de 20% acionada neste cenário, reduzindo sua base tributável</em>' : ''}. Já na PJ Simples Nacional (Anexo I), o imposto incide sobre 100% da receita bruta.</span>
+          </li>
+        `);
+        insights.push(`
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-petrol-100 text-petrol-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">i</span>
+            <span><strong>Funrural na Venda da Produção:</strong> Na PF, a retenção padrão sobre a venda bruta é de 1,63% (${formatBRL(sim.annualActivityRev * CONSTANTS.FUNRURAL_PF_STANDARD)}/ano). Caso conduza a lavoura sem empregados registrados e faça a opção pela folha até 31 de janeiro, recolhe apenas <strong>0,20% de Senar</strong> (${formatBRL(sim.annualActivityRev * CONSTANTS.FUNRURAL_PF_PAYROLL_NO_EMP)}/ano).</span>
+          </li>
+        `);
+      } else if (sim.activity.regimeType === 'fator_r') {
         if (state.proLaboreMode === 'optimized') {
           insights.push(`
             <li class="flex items-start gap-2.5">
@@ -1259,19 +1374,24 @@
         `);
       }
 
-      // Insight 2: Empilhamento de Outras Rendas no CPF
       if (state.annualOtherIncome > 0) {
         insights.push(`
           <li class="flex items-start gap-2.5">
             <span class="w-5 h-5 rounded-full bg-emeraldbrand-100 text-emeraldbrand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-            <span><strong>Blindagem das Outras Rendas no CPF (${formatBRL(state.annualOtherIncome)}/ano):</strong> Na atuação como Pessoa Física, a Receita empilha seus honorários com os rendimentos extras, empurrando tudo para a faixa de até 27,5% e anulando o redutor da Lei 15.270/2025. No CNPJ, o lucro distribuído (${formatBRL(sim.pj.monthlyProfitDist)}/mês) vai isento ao CPF, deixando apenas o pró-labore somado à renda extra na declaração anual.</span>
+            <span><strong>Empilhamento de Outras Rendas no CPF (${formatBRL(state.annualOtherIncome)}/ano):</strong> Na Declaração de Ajuste Anual, a Receita soma todos os rendimentos tributáveis do mesmo CPF, empurrando o excedente para a faixa de 27,5% e reduzindo o benefício da Lei 15.270/2025.</span>
           </li>
         `);
       }
 
-      // Insight 3: Reforma Tributária 2027 e CNPJ Técnico
       if (state.year === 2027) {
-        if (sim.annualActivityRev > CONSTANTS.NANO_LIMIT_ANNUAL_2027) {
+        if (sim.isRural) {
+          insights.push(`
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emeraldbrand-100 text-emeraldbrand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+              <span><strong>Produtor Rural PF na Reforma Tributária (LC 214/2025):</strong> Produtores rurais pessoas físicas com receita anual de até <strong>R$ 3.600.000,00</strong> permanecem como <strong>não contribuintes de CBS e IBS</strong> em 2027, exigindo apenas o cadastro gratuito no CNPJ Técnico para emissão de NFP-e.</span>
+            </li>
+          `);
+        } else if (sim.annualActivityRev > CONSTANTS.NANO_LIMIT_ANNUAL_2027) {
           insights.push(`
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">!</span>
@@ -1290,16 +1410,15 @@
         insights.push(`
           <li class="flex items-start gap-2.5">
             <span class="w-5 h-5 rounded-full bg-petrol-100 text-petrol-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">→</span>
-            <span><strong>Projeção para 2027:</strong> Alterne o seletor no topo para <strong>"2027 (CBS + IBS)"</strong> para visualizar o acréscimo de ${sim.activity.cbsIbsLabel} na Pessoa Física a partir de janeiro de 2027.</span>
+            <span><strong>Projeção para 2027:</strong> Alterne o seletor no topo para <strong>"2027 (CBS + IBS)"</strong> para visualizar o comportamento tributário após a entrada da Reforma Tributária em janeiro de 2027.</span>
           </li>
         `);
       }
 
-      // Insight 4: Escrituração Contábil e Alerta de Dividendos > R$ 50k/mês
       insights.push(`
         <li class="flex items-start gap-2.5">
           <span class="w-5 h-5 rounded-full bg-petrol-100 text-petrol-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">§</span>
-          <span><strong>Exigência de Escrituração Contábil (LC 123/2006, art. 14):</strong> Para distribuir todo o lucro líquido contábil (<strong>${formatBRL(sim.pj.monthlyProfitDist)}/mês</strong>) com isenção total de IRPF — sem ficar limitado à presunção de 32% —, garanta em contrato que o contador entregue Balanço Patrimonial e DRE regulares.</span>
+          <span><strong>Exigência de Escrituração Contábil na PJ (LC 123/2006, art. 14):</strong> Para distribuir todo o lucro líquido contábil (<strong>${formatBRL(sim.pj.monthlyProfitDist)}/mês</strong>) com isenção total de IRPF — sem ficar limitado à presunção legal —, mantenha Balanço Patrimonial e DRE regulares assinados por contador.</span>
         </li>
       `);
 
@@ -1356,6 +1475,16 @@
       updateAll();
     }
 
+    function applyRuralPreset() {
+      // Exemplo 18 ha Soja Safra Média Tapera/RS: Receita R$ 170.820/ano (R$ 14.235/mês) | Custeio R$ 141.912/ano (R$ 11.826/mês)
+      state.monthlyRevenue = 14235;
+      state.monthlyLivroCaixa = 11826;
+      document.getElementById('input-revenue').value = 14235;
+      document.getElementById('slider-revenue').value = 14235;
+      document.getElementById('input-livro-caixa').value = 11826;
+      updateAll();
+    }
+
     function resetDefaults() {
       state.year = 2026;
       state.period = 'monthly';
@@ -1378,7 +1507,6 @@
       updateAll();
     }
 
-    // Listeners dos inputs numéricos e slider
     document.addEventListener('DOMContentLoaded', () => {
       const inputRev = document.getElementById('input-revenue');
       const sliderRev = document.getElementById('slider-revenue');
@@ -1397,7 +1525,7 @@
       inputRev.addEventListener('input', (e) => {
         const val = Math.max(0, parseFloat(e.target.value) || 0);
         state.monthlyRevenue = val;
-        sliderRev.value = Math.min(40000, Math.max(1500, val));
+        sliderRev.value = Math.min(50000, Math.max(1500, val));
         updateAll();
       });
 
@@ -1421,7 +1549,6 @@
         updateAll();
       });
 
-      // Inicialização
       updateAll();
     });
   </script>
